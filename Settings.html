@@ -1,0 +1,2848 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings & Administration - Warehouse ERP</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/poppins@5.0.8/index.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-blue: #2563EB;
+            --primary-hover: #1D4ED8;
+            --dark-blue: #1E3A8A;
+            --darker-blue: #172554;
+            --bg-gray: #F4F6F9;
+            --text-dark: #1F2937;
+            --text-muted: #6B7280;
+            --light-gray: #E5E7EB;
+            --white: #FFFFFF;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+            --purple: #8B5CF6;
+            --orange: #F97316;
+            --cyan: #06B6D4;
+            --pink: #EC4899;
+            --sidebar-width: 260px;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-gray);
+            color: var(--text-dark);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: linear-gradient(180deg, var(--dark-blue) 0%, var(--darker-blue) 100%);
+            color: white;
+            z-index: 1000;
+            transition: transform 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .sidebar::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+        }
+
+        .sidebar-header {
+            padding: 24px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .sidebar-logo {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, var(--primary-blue), #3B82F6);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+        }
+
+        .sidebar-title-wrap h2 {
+            font-size: 1.05rem;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .sidebar-title-wrap p {
+            font-size: 0.72rem;
+            color: rgba(255, 255, 255, 0.6);
+            margin-top: 2px;
+        }
+
+        .sidebar-menu {
+            padding: 20px 12px;
+            flex: 1;
+        }
+
+        .menu-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: rgba(255, 255, 255, 0.4);
+            padding: 0 12px;
+            margin-bottom: 10px;
+            margin-top: 10px;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            margin-bottom: 4px;
+            border-radius: 10px;
+            color: rgba(255, 255, 255, 0.75);
+            text-decoration: none;
+            font-size: 0.88rem;
+            font-weight: 500;
+            transition: all 0.25s ease;
+            cursor: pointer;
+        }
+
+        .menu-item i {
+            width: 20px;
+            text-align: center;
+            font-size: 0.95rem;
+        }
+
+        .menu-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: white;
+            transform: translateX(4px);
+        }
+
+        .menu-item.active {
+            background: linear-gradient(135deg, var(--primary-blue), #3B82F6);
+            color: white;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+        }
+
+        .menu-item.logout {
+            color: #FCA5A5;
+            margin-top: 20px;
+        }
+
+        .menu-item.logout:hover {
+            background: rgba(239, 68, 68, 0.15);
+            color: #FEE2E2;
+        }
+
+        /* MAIN CONTENT */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            transition: margin-left 0.3s ease;
+        }
+
+        /* TOP HEADER */
+        .top-header {
+            position: sticky;
+            top: 0;
+            background: var(--white);
+            padding: 16px 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+            z-index: 100;
+            border-bottom: 1px solid var(--light-gray);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .hamburger {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.3rem;
+            color: var(--text-dark);
+            cursor: pointer;
+            padding: 6px;
+        }
+
+        .page-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .page-title span {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 400;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .icon-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: var(--bg-gray);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-dark);
+            position: relative;
+            transition: all 0.25s ease;
+        }
+
+        .icon-btn:hover {
+            background: var(--light-gray);
+            transform: translateY(-2px);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 8px;
+            height: 8px;
+            background: var(--danger);
+            border-radius: 50%;
+            border: 2px solid white;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 12px 6px 6px;
+            border-radius: 30px;
+            background: var(--bg-gray);
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .user-profile:hover {
+            background: var(--light-gray);
+        }
+
+        .user-avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-blue), var(--dark-blue));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-name {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .user-role {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        /* CONTENT */
+        .content {
+            padding: 28px 30px;
+            flex: 1;
+        }
+
+        /* QUICK ACTIONS */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .qa-btn {
+            background: white;
+            border: 1px solid var(--light-gray);
+            border-radius: 14px;
+            padding: 18px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.5s ease backwards;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .qa-btn:nth-child(1) {
+            animation-delay: 0.05s;
+        }
+
+        .qa-btn:nth-child(2) {
+            animation-delay: 0.1s;
+        }
+
+        .qa-btn:nth-child(3) {
+            animation-delay: 0.15s;
+        }
+
+        .qa-btn:nth-child(4) {
+            animation-delay: 0.2s;
+        }
+
+        .qa-btn:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);
+            border-color: var(--primary-blue);
+        }
+
+        .qa-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+            transition: transform 0.3s ease;
+        }
+
+        .qa-btn:hover .qa-icon {
+            transform: scale(1.1);
+        }
+
+        .qa-icon.blue {
+            background: linear-gradient(135deg, #2563EB, #3B82F6);
+        }
+
+        .qa-icon.green {
+            background: linear-gradient(135deg, #10B981, #34D399);
+        }
+
+        .qa-icon.purple {
+            background: linear-gradient(135deg, #8B5CF6, #A78BFA);
+        }
+
+        .qa-icon.orange {
+            background: linear-gradient(135deg, #F97316, #FB923C);
+        }
+
+        .qa-text {
+            display: flex;
+            flex-direction: column;
+            text-align: left;
+        }
+
+        .qa-title {
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .qa-sub {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        /* TABS NAVIGATION */
+        .tabs-nav {
+            background: white;
+            border-radius: 16px;
+            padding: 8px;
+            display: flex;
+            gap: 4px;
+            margin-bottom: 24px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+            overflow-x: auto;
+            animation: fadeInUp 0.5s ease backwards;
+            animation-delay: 0.25s;
+        }
+
+        .tab-nav-item {
+            flex: 1;
+            min-width: 140px;
+            padding: 12px 18px;
+            background: none;
+            border: none;
+            border-radius: 10px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .tab-nav-item:hover {
+            background: var(--bg-gray);
+            color: var(--text-dark);
+        }
+
+        .tab-nav-item.active {
+            background: linear-gradient(135deg, var(--primary-blue), #3B82F6);
+            color: white;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+        }
+
+        .tab-nav-item i {
+            font-size: 1rem;
+        }
+
+        /* TAB CONTENT */
+        .tab-content {
+            display: none;
+            animation: fadeInUp 0.4s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* CARDS */
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+            margin-bottom: 20px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .card-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .card-subtitle {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        /* MAIN GRID */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+        }
+
+        /* FORM */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-group.full {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .form-group label .required {
+            color: var(--danger);
+        }
+
+        .form-control {
+            padding: 11px 14px;
+            border: 1px solid var(--light-gray);
+            border-radius: 10px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.88rem;
+            color: var(--text-dark);
+            outline: none;
+            transition: all 0.3s ease;
+            background: var(--bg-gray);
+            width: 100%;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-blue);
+            background: white;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .form-control.error {
+            border-color: var(--danger);
+            background: #FEF2F2;
+        }
+
+        .form-error {
+            font-size: 0.72rem;
+            color: var(--danger);
+            display: none;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .form-error.show {
+            display: flex;
+        }
+
+        textarea.form-control {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        select.form-control {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: 36px;
+            cursor: pointer;
+        }
+
+        /* LOGO UPLOAD */
+        .logo-upload {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 20px;
+            background: var(--bg-gray);
+            border-radius: 14px;
+            border: 2px dashed var(--light-gray);
+            transition: all 0.3s ease;
+        }
+
+        .logo-upload:hover {
+            border-color: var(--primary-blue);
+            background: rgba(37, 99, 235, 0.03);
+        }
+
+        .logo-preview {
+            width: 80px;
+            height: 80px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, var(--primary-blue), var(--dark-blue));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2rem;
+            flex-shrink: 0;
+        }
+
+        .logo-info {
+            flex: 1;
+        }
+
+        .logo-info h4 {
+            font-size: 0.92rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .logo-info p {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+
+        .logo-btn {
+            padding: 8px 14px;
+            background: white;
+            color: var(--primary-blue);
+            border: 1px solid var(--primary-blue);
+            border-radius: 8px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.25s ease;
+        }
+
+        .logo-btn:hover {
+            background: var(--primary-blue);
+            color: white;
+        }
+
+        /* BUTTONS */
+        .btn-primary {
+            padding: 11px 22px;
+            background: linear-gradient(135deg, var(--primary-blue), #3B82F6);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.25s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
+        }
+
+        .btn-secondary {
+            padding: 11px 22px;
+            background: var(--bg-gray);
+            color: var(--text-dark);
+            border: 1px solid var(--light-gray);
+            border-radius: 10px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.25s ease;
+        }
+
+        .btn-secondary:hover {
+            background: var(--light-gray);
+        }
+
+        .btn-danger {
+            padding: 11px 22px;
+            background: linear-gradient(135deg, var(--danger), #DC2626);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.25s ease;
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(239, 68, 68, 0.35);
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 24px;
+            padding-top: 20px;
+            border-top: 1px solid var(--light-gray);
+        }
+
+        /* USER CARDS */
+        .user-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .user-card {
+            background: white;
+            border: 1px solid var(--light-gray);
+            border-radius: 14px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.4s ease backwards;
+        }
+
+        .user-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);
+            border-color: var(--primary-blue);
+        }
+
+        .user-card-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+
+        .user-card-avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .user-card-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .user-card-name {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 2px;
+        }
+
+        .user-card-role {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .user-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .user-status::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .user-status.active {
+            background: rgba(16, 185, 129, 0.12);
+            color: var(--success);
+        }
+
+        .user-status.inactive {
+            background: rgba(107, 114, 128, 0.12);
+            color: var(--text-muted);
+        }
+
+        .user-card-details {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding: 12px 0;
+            border-top: 1px solid var(--light-gray);
+            border-bottom: 1px solid var(--light-gray);
+            margin-bottom: 14px;
+        }
+
+        .user-detail-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+
+        .user-detail-item i {
+            width: 16px;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        .user-detail-item span {
+            color: var(--text-dark);
+            font-weight: 500;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .user-card-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .user-action-btn {
+            flex: 1;
+            padding: 8px;
+            background: var(--bg-gray);
+            color: var(--text-dark);
+            border: none;
+            border-radius: 8px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all 0.25s ease;
+        }
+
+        .user-action-btn:hover {
+            background: var(--primary-blue);
+            color: white;
+        }
+
+        .user-action-btn.danger:hover {
+            background: var(--danger);
+        }
+
+        /* ROLES GRID */
+        .roles-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .role-card {
+            background: white;
+            border: 1px solid var(--light-gray);
+            border-radius: 14px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            animation: fadeInUp 0.4s ease backwards;
+        }
+
+        .role-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);
+            border-color: var(--primary-blue);
+        }
+
+        .role-card.selected {
+            border-color: var(--primary-blue);
+            background: rgba(37, 99, 235, 0.03);
+        }
+
+        .role-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .role-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .role-name {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 2px;
+        }
+
+        .role-desc {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .role-users {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            background: var(--bg-gray);
+            border-radius: 20px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 14px;
+        }
+
+        .permissions-list {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            padding-top: 14px;
+            border-top: 1px solid var(--light-gray);
+        }
+
+        .permission-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.8rem;
+            color: var(--text-dark);
+        }
+
+        .permission-check {
+            width: 18px;
+            height: 18px;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            flex-shrink: 0;
+        }
+
+        .permission-check.granted {
+            background: var(--success);
+            color: white;
+        }
+
+        .permission-check.denied {
+            background: var(--light-gray);
+            color: var(--text-muted);
+        }
+
+        /* PERMISSIONS EDITOR */
+        .permissions-editor {
+            background: var(--bg-gray);
+            border-radius: 14px;
+            padding: 20px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .permissions-editor.show {
+            display: block;
+            animation: fadeInUp 0.4s ease;
+        }
+
+        .permissions-editor-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .perm-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .perm-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 14px;
+            background: white;
+            border-radius: 10px;
+            transition: all 0.25s ease;
+        }
+
+        .perm-toggle:hover {
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .perm-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-dark);
+        }
+
+        .perm-label i {
+            width: 18px;
+            color: var(--text-muted);
+        }
+
+        /* TOGGLE SWITCH */
+        .toggle-switch {
+            position: relative;
+            width: 44px;
+            height: 24px;
+            flex-shrink: 0;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--light-gray);
+            border-radius: 24px;
+            transition: 0.3s;
+        }
+
+        .toggle-slider::before {
+            content: '';
+            position: absolute;
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background: white;
+            border-radius: 50%;
+            transition: 0.3s;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+        }
+
+        .toggle-switch input:checked+.toggle-slider {
+            background: linear-gradient(135deg, var(--primary-blue), #3B82F6);
+        }
+
+        .toggle-switch input:checked+.toggle-slider::before {
+            transform: translateX(20px);
+        }
+
+        /* SYSTEM INFO */
+        .sys-info-list {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .sys-info-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--light-gray);
+            font-size: 0.82rem;
+        }
+
+        .sys-info-item:last-child {
+            border-bottom: none;
+        }
+
+        .sys-info-label {
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .sys-info-label i {
+            color: var(--primary-blue);
+            width: 16px;
+        }
+
+        .sys-info-value {
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        /* ACTIVITY */
+        .activity-list {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .activity-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 12px;
+            border-radius: 10px;
+            transition: background 0.25s ease;
+        }
+
+        .activity-item:hover {
+            background: var(--bg-gray);
+        }
+
+        .activity-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 0.9rem;
+            color: white;
+        }
+
+        .activity-icon.user {
+            background: linear-gradient(135deg, #10B981, #34D399);
+        }
+
+        .activity-icon.security {
+            background: linear-gradient(135deg, #8B5CF6, #A78BFA);
+        }
+
+        .activity-icon.settings {
+            background: linear-gradient(135deg, #2563EB, #3B82F6);
+        }
+
+        .activity-icon.warning {
+            background: linear-gradient(135deg, #F59E0B, #FBBF24);
+        }
+
+        .activity-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .activity-text {
+            font-size: 0.85rem;
+            color: var(--text-dark);
+            font-weight: 500;
+            margin-bottom: 2px;
+        }
+
+        .activity-time {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+        }
+
+        /* SECURITY */
+        .password-strength {
+            display: flex;
+            gap: 4px;
+            margin-top: 6px;
+        }
+
+        .strength-bar {
+            flex: 1;
+            height: 4px;
+            background: var(--light-gray);
+            border-radius: 4px;
+            transition: background 0.3s ease;
+        }
+
+        .strength-bar.active.weak {
+            background: var(--danger);
+        }
+
+        .strength-bar.active.medium {
+            background: var(--warning);
+        }
+
+        .strength-bar.active.strong {
+            background: var(--success);
+        }
+
+        .strength-text {
+            font-size: 0.72rem;
+            margin-top: 4px;
+            font-weight: 600;
+        }
+
+        .strength-text.weak {
+            color: var(--danger);
+        }
+
+        .strength-text.medium {
+            color: var(--warning);
+        }
+
+        .strength-text.strong {
+            color: var(--success);
+        }
+
+        .security-feature {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px;
+            background: var(--bg-gray);
+            border-radius: 12px;
+            margin-bottom: 10px;
+        }
+
+        .security-feature-info {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .security-feature-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-blue);
+            font-size: 1.1rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .security-feature-title {
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 2px;
+        }
+
+        .security-feature-desc {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        /* PASSWORD INPUT WRAPPER */
+        .password-wrap {
+            position: relative;
+        }
+
+        .password-wrap input {
+            padding-right: 44px;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 0.95rem;
+            padding: 4px;
+            transition: color 0.25s ease;
+        }
+
+        .toggle-password:hover {
+            color: var(--primary-blue);
+        }
+
+        /* MODAL */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(4px);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 20px;
+            max-width: 520px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+
+        .modal-overlay.show .modal {
+            transform: scale(1);
+        }
+
+        .modal::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .modal::-webkit-scrollbar-thumb {
+            background: var(--light-gray);
+            border-radius: 4px;
+        }
+
+        .modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--light-gray);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            background: white;
+            z-index: 10;
+            border-radius: 20px 20px 0 0;
+        }
+
+        .modal-header h2 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .modal-header .modal-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1rem;
+        }
+
+        .modal-icon.blue {
+            background: linear-gradient(135deg, #2563EB, #3B82F6);
+        }
+
+        .modal-icon.green {
+            background: linear-gradient(135deg, #10B981, #34D399);
+        }
+
+        .modal-close {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: var(--bg-gray);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-dark);
+            transition: all 0.25s ease;
+        }
+
+        .modal-close:hover {
+            background: var(--light-gray);
+            transform: rotate(90deg);
+        }
+
+        .form-body {
+            padding: 24px;
+        }
+
+        .form-actions-modal {
+            padding: 16px 24px;
+            border-top: 1px solid var(--light-gray);
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        /* FOOTER */
+        .footer {
+            text-align: center;
+            padding: 20px 30px;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            border-top: 1px solid var(--light-gray);
+            background: white;
+        }
+
+        /* OVERLAY */
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+        }
+
+        .overlay.active {
+            display: block;
+        }
+
+        /* TOAST */
+        .toast {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            padding: 14px 20px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 3000;
+            transform: translateX(120%);
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            min-width: 280px;
+            border-left: 4px solid var(--success);
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast.error {
+            border-left-color: var(--danger);
+        }
+
+        .toast-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+
+        .toast.error .toast-icon {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+
+        .toast-text {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-dark);
+        }
+
+        /* ANIMATIONS */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 1200px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .quick-actions {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .user-grid,
+            .roles-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .hamburger {
+                display: flex;
+            }
+
+            .perm-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .top-header {
+                padding: 14px 16px;
+            }
+
+            .content {
+                padding: 20px 16px;
+            }
+
+            .quick-actions {
+                grid-template-columns: 1fr;
+            }
+
+            .user-info {
+                display: none;
+            }
+
+            .page-title {
+                font-size: 1.15rem;
+            }
+
+            .tab-nav-item {
+                min-width: auto;
+                padding: 10px 14px;
+                font-size: 0.82rem;
+            }
+
+            .tab-nav-item span {
+                display: none;
+            }
+
+            .permissions-list {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo"><i class="fas fa-warehouse"></i></div>
+            <div class="sidebar-title-wrap">
+                <h2>Warehouse ERP</h2>
+                <p>Accounting &amp; Inventory</p>
+            </div>
+        </div>
+        <nav class="sidebar-menu">
+            <div class="menu-label">Main</div>
+            <a class="menu-item" href="dashboard.html">
+                <i class="fas fa-chart-line"></i><span>Dashboard</span>
+            </a>
+            <a class="menu-item" href="products.html">
+                <i class="fas fa-box"></i><span>Products</span>
+            </a>
+            <a class="menu-item" href="suppliers.html">
+                <i class="fas fa-truck"></i><span>Suppliers</span>
+            </a>
+            <div class="menu-label">Transactions</div>
+            <a class="menu-item" href="purchases.html">
+                <i class="fas fa-cart-shopping"></i><span>Purchases</span>
+            </a>
+            <a class="menu-item" href="sales.html">
+                <i class="fas fa-cash-register"></i><span>Sales &amp; Deliveries</span>
+            </a>
+            <a class="menu-item" href="expenses.html">
+                <i class="fas fa-receipt"></i><span>Expenses</span>
+            </a>
+            <div class="menu-label">Management</div>
+            <a class="menu-item" href="reports.html">
+                <i class="fas fa-file-invoice"></i><span>Reports</span>
+            </a>
+            <a class="menu-item" href="FiscalYear.html">
+                <i class="fas fa-calendar-alt"></i><span>Fiscal Years</span>
+            </a>
+            <a class="menu-item active" href="Settings.html">
+                <i class="fas fa-cog"></i><span>Settings</span>
+            </a>
+            <a class="menu-item logout" href="Login.html">
+                <i class="fas fa-right-from-bracket"></i><span>Logout</span>
+            </a>
+        </nav>
+    </aside>
+
+    <div class="overlay" id="overlay"></div>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-content">
+        <!-- TOP HEADER -->
+        <header class="top-header">
+            <div class="header-left">
+                <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div>
+                    <h1 class="page-title">Settings &amp; Administration
+                        <span>Manage users, company information, and system settings</span>
+                    </h1>
+                </div>
+            </div>
+            <div class="header-right">
+                <button class="icon-btn" aria-label="Search"><i class="fas fa-search"></i></button>
+                <button class="icon-btn" aria-label="Notifications">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-badge"></span>
+                </button>
+                <div class="user-profile">
+                    <div class="user-avatar">AD</div>
+                    <div class="user-info">
+                        <span class="user-name">Admin User</span>
+                        <span class="user-role">Administrator</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- CONTENT -->
+        <main class="content">
+            <!-- QUICK ACTIONS -->
+            <section class="quick-actions">
+                <button class="qa-btn" onclick="openAddUserModal()">
+                    <div class="qa-icon blue"><i class="fas fa-user-plus"></i></div>
+                    <div class="qa-text">
+                        <span class="qa-title">Add User</span>
+                        <span class="qa-sub">Create new account</span>
+                    </div>
+                </button>
+                <button class="qa-btn" onclick="showToast('Backup created successfully')">
+                    <div class="qa-icon green"><i class="fas fa-database"></i></div>
+                    <div class="qa-text">
+                        <span class="qa-title">Backup Settings</span>
+                        <span class="qa-sub">Save configuration</span>
+                    </div>
+                </button>
+                <button class="qa-btn" onclick="showToast('Users exported to CSV')">
+                    <div class="qa-icon purple"><i class="fas fa-file-export"></i></div>
+                    <div class="qa-text">
+                        <span class="qa-title">Export Users</span>
+                        <span class="qa-sub">Download CSV file</span>
+                    </div>
+                </button>
+                <button class="qa-btn" onclick="showToast('Opening system logs')">
+                    <div class="qa-icon orange"><i class="fas fa-list-check"></i></div>
+                    <div class="qa-text">
+                        <span class="qa-title">System Logs</span>
+                        <span class="qa-sub">View activity log</span>
+                    </div>
+                </button>
+            </section>
+
+            <!-- TABS NAVIGATION -->
+            <nav class="tabs-nav">
+                <button class="tab-nav-item active" data-tab="company">
+                    <i class="fas fa-building"></i><span>Company</span>
+                </button>
+                <button class="tab-nav-item" data-tab="users">
+                    <i class="fas fa-users"></i><span>Users</span>
+                </button>
+                <button class="tab-nav-item" data-tab="roles">
+                    <i class="fas fa-user-shield"></i><span>Roles</span>
+                </button>
+                <button class="tab-nav-item" data-tab="preferences">
+                    <i class="fas fa-sliders"></i><span>Preferences</span>
+                </button>
+                <button class="tab-nav-item" data-tab="security">
+                    <i class="fas fa-shield-halved"></i><span>Security</span>
+                </button>
+            </nav>
+
+            <!-- COMPANY TAB -->
+            <div class="tab-content active" data-tab="company">
+                <div class="main-grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <div class="card-title">Company Information</div>
+                                <div class="card-subtitle">Update your business details</div>
+                            </div>
+                        </div>
+                        <form id="companyForm" novalidate>
+                            <div class="form-group full" style="margin-bottom: 20px;">
+                                <label>Company Logo</label>
+                                <div class="logo-upload">
+                                    <div class="logo-preview"><i class="fas fa-warehouse"></i></div>
+                                    <div class="logo-info">
+                                        <h4>ABC Warehouse</h4>
+                                        <p>PNG, JPG or SVG. Max 2MB.</p>
+                                        <button type="button" class="logo-btn"
+                                            onclick="showToast('Logo upload feature')">
+                                            <i class="fas fa-upload"></i> Upload Logo
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label>Company Name <span class="required">*</span></label>
+                                    <input type="text" class="form-control" id="companyName" value="ABC Warehouse">
+                                </div>
+                                <div class="form-group">
+                                    <label>Tax Number</label>
+                                    <input type="text" class="form-control" id="taxNumber" value="123456789">
+                                </div>
+                                <div class="form-group">
+                                    <label>Phone Number <span class="required">*</span></label>
+                                    <input type="tel" class="form-control" id="companyPhone" value="0791234567">
+                                </div>
+                                <div class="form-group">
+                                    <label>Email Address <span class="required">*</span></label>
+                                    <input type="email" class="form-control" id="companyEmail"
+                                        value="info@warehouse.com">
+                                </div>
+                                <div class="form-group">
+                                    <label>Currency</label>
+                                    <select class="form-control" id="companyCurrency">
+                                        <option value="JOD" selected>JOD - Jordanian Dinar</option>
+                                        <option value="USD">USD - US Dollar</option>
+                                        <option value="EUR">EUR - Euro</option>
+                                        <option value="SAR">SAR - Saudi Riyal</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Country</label>
+                                    <select class="form-control" id="companyCountry">
+                                        <option value="Jordan" selected>Jordan</option>
+                                        <option value="Saudi Arabia">Saudi Arabia</option>
+                                        <option value="UAE">UAE</option>
+                                        <option value="Egypt">Egypt</option>
+                                    </select>
+                                </div>
+                                <div class="form-group full">
+                                    <label>Address</label>
+                                    <textarea class="form-control" id="companyAddress">Amman, Jordan</textarea>
+                                </div>
+                            </div>
+                            <div class="form-actions">
+                                <button type="button" class="btn-primary"
+                                    onclick="showToast('Company information saved')">
+                                    <i class="fas fa-check"></i> Save Changes
+                                </button>
+                                <button type="button" class="btn-secondary" onclick="showToast('Changes discarded')">
+                                    <i class="fas fa-times"></i> Cancel
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div>
+                        <div class="card">
+                            <div class="card-header">
+                                <div>
+                                    <div class="card-title">System Information</div>
+                                    <div class="card-subtitle">Technical details</div>
+                                </div>
+                            </div>
+                            <div class="sys-info-list">
+                                <div class="sys-info-item">
+                                    <span class="sys-info-label"><i class="fas fa-code-branch"></i> Version</span>
+                                    <span class="sys-info-value">1.0.0</span>
+                                </div>
+                                <div class="sys-info-item">
+                                    <span class="sys-info-label"><i class="fas fa-hammer"></i> Build</span>
+                                    <span class="sys-info-value">2026.06</span>
+                                </div>
+                                <div class="sys-info-item">
+                                    <span class="sys-info-label"><i class="fas fa-palette"></i> Frontend</span>
+                                    <span class="sys-info-value">HTML/CSS/JS</span>
+                                </div>
+                                <div class="sys-info-item">
+                                    <span class="sys-info-label"><i class="fas fa-server"></i> Backend</span>
+                                    <span class="sys-info-value">ASP.NET Core</span>
+                                </div>
+                                <div class="sys-info-item">
+                                    <span class="sys-info-label"><i class="fas fa-database"></i> Database</span>
+                                    <span class="sys-info-value">SQL Server</span>
+                                </div>
+                                <div class="sys-info-item">
+                                    <span class="sys-info-label"><i class="fas fa-sitemap"></i> Architecture</span>
+                                    <span class="sys-info-value">Clean Architecture</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <div>
+                                    <div class="card-title">Recent Activities</div>
+                                    <div class="card-subtitle">Latest admin events</div>
+                                </div>
+                            </div>
+                            <div class="activity-list">
+                                <div class="activity-item">
+                                    <div class="activity-icon user"><i class="fas fa-user-plus"></i></div>
+                                    <div class="activity-content">
+                                        <div class="activity-text">User created - Sara Ahmad</div>
+                                        <div class="activity-time">2 hours ago</div>
+                                    </div>
+                                </div>
+                                <div class="activity-item">
+                                    <div class="activity-icon security"><i class="fas fa-key"></i></div>
+                                    <div class="activity-content">
+                                        <div class="activity-text">Password changed - Admin</div>
+                                        <div class="activity-time">5 hours ago</div>
+                                    </div>
+                                </div>
+                                <div class="activity-item">
+                                    <div class="activity-icon settings"><i class="fas fa-building"></i></div>
+                                    <div class="activity-content">
+                                        <div class="activity-text">Company info updated</div>
+                                        <div class="activity-time">Yesterday</div>
+                                    </div>
+                                </div>
+                                <div class="activity-item">
+                                    <div class="activity-icon warning"><i class="fas fa-user-shield"></i></div>
+                                    <div class="activity-content">
+                                        <div class="activity-text">Role permissions modified</div>
+                                        <div class="activity-time">2 days ago</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- USERS TAB -->
+            <div class="tab-content" data-tab="users">
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <div class="card-title">User Management</div>
+                            <div class="card-subtitle">Manage system users and accounts</div>
+                        </div>
+                        <button class="btn-primary" onclick="openAddUserModal()">
+                            <i class="fas fa-user-plus"></i> Add User
+                        </button>
+                    </div>
+                    <div class="user-grid" id="userGrid">
+                        <!-- Rendered by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- ROLES TAB -->
+            <div class="tab-content" data-tab="roles">
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <div class="card-title">Roles &amp; Permissions</div>
+                            <div class="card-subtitle">Define access levels for each role</div>
+                        </div>
+                    </div>
+                    <div class="roles-grid" id="rolesGrid">
+                        <!-- Rendered by JS -->
+                    </div>
+                    <div class="permissions-editor" id="permissionsEditor">
+                        <div class="permissions-editor-title">
+                            <i class="fas fa-user-shield" style="color: var(--primary-blue);"></i>
+                            <span id="permEditorTitle">Edit Permissions</span>
+                        </div>
+                        <div class="perm-grid" id="permGrid">
+                            <!-- Rendered by JS -->
+                        </div>
+                        <div class="form-actions">
+                            <button class="btn-primary" onclick="showToast('Permissions saved successfully')">
+                                <i class="fas fa-check"></i> Save Permissions
+                            </button>
+                            <button class="btn-secondary" onclick="closePermEditor()">
+                                <i class="fas fa-times"></i> Cancel
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PREFERENCES TAB -->
+            <div class="tab-content" data-tab="preferences">
+                <div class="main-grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <div class="card-title">System Preferences</div>
+                                <div class="card-subtitle">Customize your experience</div>
+                            </div>
+                        </div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Theme</label>
+                                <select class="form-control">
+                                    <option value="light" selected>Light Mode</option>
+                                    <option value="dark">Dark Mode</option>
+                                    <option value="auto">Auto (System)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Language</label>
+                                <select class="form-control">
+                                    <option value="en" selected>English</option>
+                                    <option value="ar">العربية (Arabic)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Currency Display</label>
+                                <select class="form-control">
+                                    <option value="JOD" selected>JOD - Jordanian Dinar</option>
+                                    <option value="USD">USD - US Dollar</option>
+                                    <option value="EUR">EUR - Euro</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Date Format</label>
+                                <select class="form-control">
+                                    <option value="ddmmyyyy" selected>DD/MM/YYYY</option>
+                                    <option value="mmddyyyy">MM/DD/YYYY</option>
+                                    <option value="yyyymmdd">YYYY-MM-DD</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Items Per Page</label>
+                                <select class="form-control">
+                                    <option value="10">10 items</option>
+                                    <option value="20" selected>20 items</option>
+                                    <option value="50">50 items</option>
+                                    <option value="100">100 items</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Timezone</label>
+                                <select class="form-control">
+                                    <option value="asia/amman" selected>Asia/Amman (GMT+3)</option>
+                                    <option value="asia/riyadh">Asia/Riyadh (GMT+3)</option>
+                                    <option value="asia/dubai">Asia/Dubai (GMT+4)</option>
+                                    <option value="utc">UTC (GMT+0)</option>
+                                </select>
+                            </div>
+                            <div class="form-group full">
+                                <label>Default Warehouse</label>
+                                <select class="form-control">
+                                    <option selected>Main Warehouse - Amman</option>
+                                    <option>North Branch - Irbid</option>
+                                    <option>South Branch - Aqaba</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button class="btn-primary" onclick="showToast('Preferences saved successfully')">
+                                <i class="fas fa-check"></i> Save Preferences
+                            </button>
+                            <button class="btn-secondary" onclick="showToast('Reset to defaults')">
+                                <i class="fas fa-rotate-left"></i> Reset to Defaults
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="card">
+                            <div class="card-header">
+                                <div>
+                                    <div class="card-title">Notification Settings</div>
+                                    <div class="card-subtitle">Choose what to be notified about</div>
+                                </div>
+                            </div>
+                            <div style="display: flex; flex-direction: column; gap: 12px;">
+                                <div class="security-feature">
+                                    <div class="security-feature-info">
+                                        <div class="security-feature-icon"><i class="fas fa-envelope"></i></div>
+                                        <div>
+                                            <div class="security-feature-title">Email Notifications</div>
+                                            <div class="security-feature-desc">Receive updates via email</div>
+                                        </div>
+                                    </div>
+                                    <label class="toggle-switch">
+                                        <input type="checkbox" checked>
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                                <div class="security-feature">
+                                    <div class="security-feature-info">
+                                        <div class="security-feature-icon"><i class="fas fa-bell"></i></div>
+                                        <div>
+                                            <div class="security-feature-title">System Alerts</div>
+                                            <div class="security-feature-desc">Low stock &amp; critical alerts</div>
+                                        </div>
+                                    </div>
+                                    <label class="toggle-switch">
+                                        <input type="checkbox" checked>
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                                <div class="security-feature">
+                                    <div class="security-feature-info">
+                                        <div class="security-feature-icon"><i class="fas fa-chart-line"></i></div>
+                                        <div>
+                                            <div class="security-feature-title">Weekly Reports</div>
+                                            <div class="security-feature-desc">Automatic weekly summary</div>
+                                        </div>
+                                    </div>
+                                    <label class="toggle-switch">
+                                        <input type="checkbox">
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                                <div class="security-feature">
+                                    <div class="security-feature-info">
+                                        <div class="security-feature-icon"><i class="fas fa-triangle-exclamation"></i>
+                                        </div>
+                                        <div>
+                                            <div class="security-feature-title">Security Alerts</div>
+                                            <div class="security-feature-desc">Login attempts &amp; changes</div>
+                                        </div>
+                                    </div>
+                                    <label class="toggle-switch">
+                                        <input type="checkbox" checked>
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECURITY TAB -->
+            <div class="tab-content" data-tab="security">
+                <div class="main-grid">
+                    <div>
+                        <div class="card">
+                            <div class="card-header">
+                                <div>
+                                    <div class="card-title">Change Password</div>
+                                    <div class="card-subtitle">Update your account password</div>
+                                </div>
+                            </div>
+                            <form id="passwordForm" novalidate>
+                                <div class="form-group" style="margin-bottom: 16px;">
+                                    <label>Current Password <span class="required">*</span></label>
+                                    <div class="password-wrap">
+                                        <input type="password" class="form-control" id="currentPassword"
+                                            placeholder="Enter current password">
+                                        <button type="button" class="toggle-password"
+                                            onclick="togglePwd('currentPassword', this)">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="form-group" style="margin-bottom: 16px;">
+                                    <label>New Password <span class="required">*</span></label>
+                                    <div class="password-wrap">
+                                        <input type="password" class="form-control" id="newPassword"
+                                            placeholder="Enter new password"
+                                            oninput="checkPasswordStrength(this.value)">
+                                        <button type="button" class="toggle-password"
+                                            onclick="togglePwd('newPassword', this)">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                    </div>
+                                    <div class="password-strength" id="pwdStrength">
+                                        <div class="strength-bar"></div>
+                                        <div class="strength-bar"></div>
+                                        <div class="strength-bar"></div>
+                                        <div class="strength-bar"></div>
+                                    </div>
+                                    <div class="strength-text" id="pwdStrengthText"></div>
+                                </div>
+                                <div class="form-group" style="margin-bottom: 16px;">
+                                    <label>Confirm New Password <span class="required">*</span></label>
+                                    <div class="password-wrap">
+                                        <input type="password" class="form-control" id="confirmPassword"
+                                            placeholder="Confirm new password">
+                                        <button type="button" class="toggle-password"
+                                            onclick="togglePwd('confirmPassword', this)">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="form-actions">
+                                    <button type="button" class="btn-primary" onclick="changePassword()">
+                                        <i class="fas fa-key"></i> Update Password
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <div>
+                                    <div class="card-title">Security Features</div>
+                                    <div class="card-subtitle">Enhance account security</div>
+                                </div>
+                            </div>
+                            <div class="security-feature">
+                                <div class="security-feature-info">
+                                    <div class="security-feature-icon"><i class="fas fa-mobile-screen"></i></div>
+                                    <div>
+                                        <div class="security-feature-title">Two-Factor Authentication</div>
+                                        <div class="security-feature-desc">Add extra layer of security</div>
+                                    </div>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="twoFactorToggle" onchange="toggle2FA(this.checked)">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="security-feature">
+                                <div class="security-feature-info">
+                                    <div class="security-feature-icon"><i class="fas fa-clock"></i></div>
+                                    <div>
+                                        <div class="security-feature-title">Session Timeout</div>
+                                        <div class="security-feature-desc">Auto logout after inactivity</div>
+                                    </div>
+                                </div>
+                                <select class="form-control" style="width: 140px;">
+                                    <option>15 minutes</option>
+                                    <option selected>30 minutes</option>
+                                    <option>60 minutes</option>
+                                    <option>2 hours</option>
+                                </select>
+                            </div>
+                            <div class="security-feature">
+                                <div class="security-feature-info">
+                                    <div class="security-feature-icon"><i class="fas fa-lock"></i></div>
+                                    <div>
+                                        <div class="security-feature-title">Login Notifications</div>
+                                        <div class="security-feature-desc">Alert on new device login</div>
+                                    </div>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="security-feature">
+                                <div class="security-feature-info">
+                                    <div class="security-feature-icon"><i class="fas fa-shield-halved"></i></div>
+                                    <div>
+                                        <div class="security-feature-title">IP Whitelist</div>
+                                        <div class="security-feature-desc">Restrict access by IP address</div>
+                                    </div>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="card">
+                            <div class="card-header">
+                                <div>
+                                    <div class="card-title">Active Sessions</div>
+                                    <div class="card-subtitle">Currently logged in devices</div>
+                                </div>
+                            </div>
+                            <div style="display: flex; flex-direction: column; gap: 10px;">
+                                <div
+                                    style="padding: 14px; background: var(--bg-gray); border-radius: 12px; border-left: 3px solid var(--success);">
+                                    <div
+                                        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                                        <strong style="font-size: 0.88rem;">Current Session</strong>
+                                        <span style="font-size: 0.7rem; color: var(--success); font-weight: 600;">●
+                                            Active</span>
+                                    </div>
+                                    <div
+                                        style="font-size: 0.78rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 2px;">
+                                        <span><i class="fas fa-laptop" style="width: 14px;"></i> Chrome on
+                                            Windows</span>
+                                        <span><i class="fas fa-location-dot" style="width: 14px;"></i> Amman,
+                                            Jordan</span>
+                                        <span><i class="fas fa-clock" style="width: 14px;"></i> Started 2 hours
+                                            ago</span>
+                                    </div>
+                                </div>
+                                <div style="padding: 14px; background: var(--bg-gray); border-radius: 12px;">
+                                    <div
+                                        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                                        <strong style="font-size: 0.88rem;">Mobile Device</strong>
+                                        <button
+                                            style="font-size: 0.7rem; color: var(--danger); background: none; border: none; cursor: pointer; font-weight: 600;"
+                                            onclick="showToast('Session terminated')">Revoke</button>
+                                    </div>
+                                    <div
+                                        style="font-size: 0.78rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 2px;">
+                                        <span><i class="fas fa-mobile" style="width: 14px;"></i> Safari on iPhone</span>
+                                        <span><i class="fas fa-location-dot" style="width: 14px;"></i> Amman,
+                                            Jordan</span>
+                                        <span><i class="fas fa-clock" style="width: 14px;"></i> Last active 1 day
+                                            ago</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <button class="btn-danger" style="width: 100%; margin-top: 14px; justify-content: center;"
+                                onclick="showToast('All other sessions terminated', 'error')">
+                                <i class="fas fa-right-from-bracket"></i> Logout All Other Sessions
+                            </button>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <div>
+                                    <div class="card-title">Security Log</div>
+                                    <div class="card-subtitle">Recent security events</div>
+                                </div>
+                            </div>
+                            <div class="activity-list">
+                                <div class="activity-item">
+                                    <div class="activity-icon security"><i class="fas fa-right-to-bracket"></i></div>
+                                    <div class="activity-content">
+                                        <div class="activity-text">Successful login</div>
+                                        <div class="activity-time">2 hours ago</div>
+                                    </div>
+                                </div>
+                                <div class="activity-item">
+                                    <div class="activity-icon warning"><i class="fas fa-triangle-exclamation"></i></div>
+                                    <div class="activity-content">
+                                        <div class="activity-text">Failed login attempt</div>
+                                        <div class="activity-time">Yesterday</div>
+                                    </div>
+                                </div>
+                                <div class="activity-item">
+                                    <div class="activity-icon security"><i class="fas fa-key"></i></div>
+                                    <div class="activity-content">
+                                        <div class="activity-text">Password changed</div>
+                                        <div class="activity-time">3 days ago</div>
+                                    </div>
+                                </div>
+                                <div class="activity-item">
+                                    <div class="activity-icon user"><i class="fas fa-user-check"></i></div>
+                                    <div class="activity-content">
+                                        <div class="activity-text">2FA enabled</div>
+                                        <div class="activity-time">1 week ago</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- FOOTER -->
+        <footer class="footer">
+            Warehouse Accounting &amp; Inventory System &copy; 2026
+        </footer>
+    </div>
+
+    <!-- ADD USER MODAL -->
+    <div class="modal-overlay" id="userModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>
+                    <span class="modal-icon green" id="userModalIcon"><i class="fas fa-user-plus"></i></span>
+                    <span id="userModalTitle">Add New User</span>
+                </h2>
+                <button class="modal-close" data-close="userModal"><i class="fas fa-xmark"></i></button>
+            </div>
+            <form class="form-body" id="userForm" novalidate>
+                <div class="form-grid">
+                    <div class="form-group full">
+                        <label>Full Name <span class="required">*</span></label>
+                        <input type="text" class="form-control" id="userFullName" placeholder="Enter full name">
+                        <div class="form-error" id="fullNameError"><i class="fas fa-exclamation-circle"></i><span>Full
+                                name is required</span></div>
+                    </div>
+                    <div class="form-group">
+                        <label>Username <span class="required">*</span></label>
+                        <input type="text" class="form-control" id="userUsername" placeholder="Enter username">
+                        <div class="form-error" id="usernameError"><i
+                                class="fas fa-exclamation-circle"></i><span>Username is required</span></div>
+                    </div>
+                    <div class="form-group">
+                        <label>Email <span class="required">*</span></label>
+                        <input type="email" class="form-control" id="userEmail" placeholder="email@example.com">
+                        <div class="form-error" id="userEmailError"><i class="fas fa-exclamation-circle"></i><span>Valid
+                                email is required</span></div>
+                    </div>
+                    <div class="form-group">
+                        <label>Password <span class="required">*</span></label>
+                        <div class="password-wrap">
+                            <input type="password" class="form-control" id="userPassword" placeholder="Enter password">
+                            <button type="button" class="toggle-password" onclick="togglePwd('userPassword', this)">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                        <div class="form-error" id="userPwdError"><i
+                                class="fas fa-exclamation-circle"></i><span>Password required (min 6 chars)</span></div>
+                    </div>
+                    <div class="form-group">
+                        <label>Confirm Password <span class="required">*</span></label>
+                        <div class="password-wrap">
+                            <input type="password" class="form-control" id="userConfirmPassword"
+                                placeholder="Confirm password">
+                            <button type="button" class="toggle-password"
+                                onclick="togglePwd('userConfirmPassword', this)">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                        <div class="form-error" id="userConfirmPwdError"><i
+                                class="fas fa-exclamation-circle"></i><span>Passwords do not match</span></div>
+                    </div>
+                    <div class="form-group">
+                        <label>Role <span class="required">*</span></label>
+                        <select class="form-control" id="userRole">
+                            <option value="">Select role</option>
+                            <option value="Administrator">Administrator</option>
+                            <option value="Manager">Manager</option>
+                            <option value="Accountant">Accountant</option>
+                            <option value="Employee">Employee</option>
+                        </select>
+                        <div class="form-error" id="userRoleError"><i class="fas fa-exclamation-circle"></i><span>Role
+                                is required</span></div>
+                    </div>
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select class="form-control" id="userStatus">
+                            <option value="Active">Active</option>
+                            <option value="Inactive">Inactive</option>
+                        </select>
+                    </div>
+                </div>
+            </form>
+            <div class="form-actions-modal">
+                <button class="btn-secondary" data-close="userModal">Cancel</button>
+                <button class="btn-primary" id="saveUserBtn">
+                    <i class="fas fa-check"></i> Save User
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div class="toast" id="toast">
+        <div class="toast-icon"><i class="fas fa-check"></i></div>
+        <div class="toast-text" id="toastText">Action completed successfully!</div>
+    </div>
+
+    <script>
+        // Users data
+        const users = [
+            { id: 1, name: 'Ahmed Khaled', username: 'ahmed.k', email: 'ahmed@warehouse.com', role: 'Administrator', status: 'Active', color: 'linear-gradient(135deg, #2563EB, #3B82F6)', initials: 'AK', lastLogin: '2 hours ago' },
+            { id: 2, name: 'Mohammad Ali', username: 'mohammad.a', email: 'mohammad@warehouse.com', role: 'Accountant', status: 'Active', color: 'linear-gradient(135deg, #10B981, #34D399)', initials: 'MA', lastLogin: '5 hours ago' },
+            { id: 3, name: 'Sara Ahmad', username: 'sara.a', email: 'sara@warehouse.com', role: 'Employee', status: 'Inactive', color: 'linear-gradient(135deg, #EC4899, #F472B6)', initials: 'SA', lastLogin: '3 days ago' },
+            { id: 4, name: 'Omar Hassan', username: 'omar.h', email: 'omar@warehouse.com', role: 'Manager', status: 'Active', color: 'linear-gradient(135deg, #F97316, #FB923C)', initials: 'OH', lastLogin: '1 hour ago' },
+            { id: 5, name: 'Layla Nasser', username: 'layla.n', email: 'layla@warehouse.com', role: 'Accountant', status: 'Active', color: 'linear-gradient(135deg, #8B5CF6, #A78BFA)', initials: 'LN', lastLogin: 'Yesterday' },
+            { id: 6, name: 'Khaled Salem', username: 'khaled.s', email: 'khaled@warehouse.com', role: 'Employee', status: 'Active', color: 'linear-gradient(135deg, #06B6D4, #22D3EE)', initials: 'KS', lastLogin: '4 hours ago' }
+        ];
+
+        // Roles data
+        const roles = [
+            {
+                id: 'admin', name: 'Administrator', icon: 'fa-user-shield',
+                color: 'linear-gradient(135deg, #EF4444, #F87171)',
+                desc: 'Full system access and control',
+                usersCount: 1,
+                permissions: ['Dashboard', 'Products', 'Suppliers', 'Purchases', 'Sales', 'Expenses', 'Reports', 'Fiscal Years', 'Settings'],
+                all: true
+            },
+            {
+                id: 'manager', name: 'Manager', icon: 'fa-user-tie',
+                color: 'linear-gradient(135deg, #2563EB, #3B82F6)',
+                desc: 'Manage operations and reports',
+                usersCount: 2,
+                permissions: ['Dashboard', 'Products', 'Suppliers', 'Purchases', 'Sales', 'Reports'],
+                denied: ['Expenses', 'Fiscal Years', 'Settings']
+            },
+            {
+                id: 'accountant', name: 'Accountant', icon: 'fa-calculator',
+                color: 'linear-gradient(135deg, #10B981, #34D399)',
+                desc: 'Financial records and reports',
+                usersCount: 2,
+                permissions: ['Dashboard', 'Purchases', 'Sales', 'Expenses', 'Reports'],
+                denied: ['Products', 'Suppliers', 'Fiscal Years', 'Settings']
+            },
+            {
+                id: 'employee', name: 'Employee', icon: 'fa-user',
+                color: 'linear-gradient(135deg, #F97316, #FB923C)',
+                desc: 'Limited access for daily tasks',
+                usersCount: 3,
+                permissions: ['Dashboard', 'Products', 'Sales'],
+                denied: ['Suppliers', 'Purchases', 'Expenses', 'Reports', 'Fiscal Years', 'Settings']
+            }
+        ];
+
+        const allPermissions = [
+            { name: 'Dashboard', icon: 'fa-chart-line' },
+            { name: 'Products', icon: 'fa-box' },
+            { name: 'Suppliers', icon: 'fa-truck' },
+            { name: 'Purchases', icon: 'fa-cart-shopping' },
+            { name: 'Sales', icon: 'fa-cash-register' },
+            { name: 'Expenses', icon: 'fa-receipt' },
+            { name: 'Reports', icon: 'fa-file-invoice' },
+            { name: 'Fiscal Years', icon: 'fa-calendar-alt' },
+            { name: 'Settings', icon: 'fa-cog' }
+        ];
+
+        let editingUserId = null;
+        let selectedRoleId = null;
+
+        // Render users
+        function renderUsers() {
+            const grid = document.getElementById('userGrid');
+            grid.innerHTML = users.map((u, idx) => `
+                <div class="user-card" style="animation-delay: ${idx * 0.05}s">
+                    <div class="user-card-header">
+                        <div class="user-card-avatar" style="background: ${u.color};">${u.initials}</div>
+                        <div class="user-card-info">
+                            <div class="user-card-name">${u.name}</div>
+                            <div class="user-card-role">
+                                <i class="fas fa-id-badge"></i> ${u.role}
+                            </div>
+                        </div>
+                        <span class="user-status ${u.status.toLowerCase()}">${u.status}</span>
+                    </div>
+                    <div class="user-card-details">
+                        <div class="user-detail-item">
+                            <i class="fas fa-envelope"></i>
+                            <span>${u.email}</span>
+                        </div>
+                        <div class="user-detail-item">
+                            <i class="fas fa-user"></i>
+                            <span>@${u.username}</span>
+                        </div>
+                        <div class="user-detail-item">
+                            <i class="fas fa-clock"></i>
+                            <span>Last login: ${u.lastLogin}</span>
+                        </div>
+                    </div>
+                    <div class="user-card-actions">
+                        <button class="user-action-btn" onclick="openEditUserModal(${u.id})">
+                            <i class="fas fa-pen"></i> Edit
+                        </button>
+                        <button class="user-action-btn danger" onclick="toggleUserStatus(${u.id})">
+                            <i class="fas fa-${u.status === 'Active' ? 'ban' : 'check'}"></i> ${u.status === 'Active' ? 'Disable' : 'Enable'}
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Render roles
+        function renderRoles() {
+            const grid = document.getElementById('rolesGrid');
+            grid.innerHTML = roles.map((r, idx) => `
+                <div class="role-card ${selectedRoleId === r.id ? 'selected' : ''}" style="animation-delay: ${idx * 0.05}s" onclick="selectRole('${r.id}')">
+                    <div class="role-header">
+                        <div class="role-icon" style="background: ${r.color};"><i class="fas ${r.icon}"></i></div>
+                        <div>
+                            <div class="role-name">${r.name}</div>
+                            <div class="role-desc">${r.desc}</div>
+                        </div>
+                    </div>
+                    <div class="role-users">
+                        <i class="fas fa-users"></i> ${r.usersCount} user${r.usersCount !== 1 ? 's' : ''}
+                    </div>
+                    <div class="permissions-list">
+                        ${allPermissions.map(p => {
+                const granted = r.all || r.permissions.includes(p.name);
+                return `
+                                <div class="permission-item">
+                                    <div class="permission-check ${granted ? 'granted' : 'denied'}">
+                                        <i class="fas fa-${granted ? 'check' : 'xmark'}"></i>
+                                    </div>
+                                    <span>${p.name}</span>
+                                </div>
+                            `;
+            }).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Select role
+        function selectRole(roleId) {
+            selectedRoleId = roleId;
+            renderRoles();
+            openPermEditor(roleId);
+        }
+
+        // Permission editor
+        function openPermEditor(roleId) {
+            const role = roles.find(r => r.id === roleId);
+            if (!role) return;
+
+            document.getElementById('permEditorTitle').textContent = `Edit ${role.name} Permissions`;
+            const grid = document.getElementById('permGrid');
+            grid.innerHTML = allPermissions.map(p => {
+                const granted = role.all || role.permissions.includes(p.name);
+                return `
+                    <div class="perm-toggle">
+                        <div class="perm-label">
+                            <i class="fas ${p.icon}"></i>
+                            <span>${p.name}</span>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" ${granted ? 'checked' : ''} data-perm="${p.name}">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('permissionsEditor').classList.add('show');
+            document.getElementById('permissionsEditor').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function closePermEditor() {
+            document.getElementById('permissionsEditor').classList.remove('show');
+            selectedRoleId = null;
+            renderRoles();
+        }
+
+        // User modal
+        function openAddUserModal() {
+            editingUserId = null;
+            document.getElementById('userModalTitle').textContent = 'Add New User';
+            document.getElementById('userModalIcon').innerHTML = '<i class="fas fa-user-plus"></i>';
+            document.getElementById('userModalIcon').className = 'modal-icon green';
+            document.getElementById('userForm').reset();
+            clearUserErrors();
+            openModal('userModal');
+        }
+
+        function openEditUserModal(id) {
+            const u = users.find(x => x.id === id);
+            if (!u) return;
+            editingUserId = id;
+            document.getElementById('userModalTitle').textContent = 'Edit User';
+            document.getElementById('userModalIcon').innerHTML = '<i class="fas fa-user-pen"></i>';
+            document.getElementById('userModalIcon').className = 'modal-icon blue';
+            document.getElementById('userFullName').value = u.name;
+            document.getElementById('userUsername').value = u.username;
+            document.getElementById('userEmail').value = u.email;
+            document.getElementById('userPassword').value = '';
+            document.getElementById('userConfirmPassword').value = '';
+            document.getElementById('userRole').value = u.role;
+            document.getElementById('userStatus').value = u.status;
+            clearUserErrors();
+            openModal('userModal');
+        }
+
+        function clearUserErrors() {
+            document.querySelectorAll('#userForm .form-control').forEach(c => c.classList.remove('error'));
+            document.querySelectorAll('#userForm .form-error').forEach(e => e.classList.remove('show'));
+        }
+
+        function toggleUserStatus(id) {
+            const u = users.find(x => x.id === id);
+            if (!u) return;
+            u.status = u.status === 'Active' ? 'Inactive' : 'Active';
+            renderUsers();
+            showToast(`User ${u.status === 'Active' ? 'enabled' : 'disabled'} successfully`);
+        }
+
+        // Save user
+        document.getElementById('saveUserBtn').addEventListener('click', () => {
+            const fullName = document.getElementById('userFullName').value.trim();
+            const username = document.getElementById('userUsername').value.trim();
+            const email = document.getElementById('userEmail').value.trim();
+            const password = document.getElementById('userPassword').value;
+            const confirmPassword = document.getElementById('userConfirmPassword').value;
+            const role = document.getElementById('userRole').value;
+            const status = document.getElementById('userStatus').value;
+
+            clearUserErrors();
+            let valid = true;
+
+            if (!fullName) {
+                document.getElementById('userFullName').classList.add('error');
+                document.getElementById('fullNameError').classList.add('show');
+                valid = false;
+            }
+            if (!username) {
+                document.getElementById('userUsername').classList.add('error');
+                document.getElementById('usernameError').classList.add('show');
+                valid = false;
+            }
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!email || !emailRegex.test(email)) {
+                document.getElementById('userEmail').classList.add('error');
+                document.getElementById('userEmailError').classList.add('show');
+                valid = false;
+            }
+            if (!editingUserId && (!password || password.length < 6)) {
+                document.getElementById('userPassword').classList.add('error');
+                document.getElementById('userPwdError').classList.add('show');
+                valid = false;
+            }
+            if (!editingUserId && password !== confirmPassword) {
+                document.getElementById('userConfirmPassword').classList.add('error');
+                document.getElementById('userConfirmPwdError').classList.add('show');
+                valid = false;
+            }
+            if (!role) {
+                document.getElementById('userRole').classList.add('error');
+                document.getElementById('userRoleError').classList.add('show');
+                valid = false;
+            }
+
+            if (!valid) {
+                showToast('Please fill all required fields correctly', 'error');
+                return;
+            }
+
+            const colorPalette = [
+                'linear-gradient(135deg, #2563EB, #3B82F6)',
+                'linear-gradient(135deg, #10B981, #34D399)',
+                'linear-gradient(135deg, #8B5CF6, #A78BFA)',
+                'linear-gradient(135deg, #F97316, #FB923C)',
+                'linear-gradient(135deg, #EC4899, #F472B6)',
+                'linear-gradient(135deg, #06B6D4, #22D3EE)'
+            ];
+
+            if (editingUserId) {
+                const u = users.find(x => x.id === editingUserId);
+                u.name = fullName;
+                u.username = username;
+                u.email = email;
+                u.role = role;
+                u.status = status;
+                u.initials = fullName.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
+                showToast('User updated successfully');
+            } else {
+                const newId = Math.max(...users.map(u => u.id)) + 1;
+                const initials = fullName.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
+                users.push({
+                    id: newId, name: fullName, username, email, role, status,
+                    color: colorPalette[newId % colorPalette.length],
+                    initials,
+                    lastLogin: 'Never'
+                });
+                showToast('User created successfully');
+            }
+
+            renderUsers();
+            closeModal('userModal');
+        });
+
+        // Tab switching
+        document.querySelectorAll('.tab-nav-item').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.tab-nav-item').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                tab.classList.add('active');
+                document.querySelector(`.tab-content[data-tab="${tab.dataset.tab}"]`).classList.add('active');
+            });
+        });
+
+        // Password toggle
+        function togglePwd(inputId, btn) {
+            const input = document.getElementById(inputId);
+            const icon = btn.querySelector('i');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'fas fa-eye-slash';
+            } else {
+                input.type = 'password';
+                icon.className = 'fas fa-eye';
+            }
+        }
+
+        // Password strength
+        function checkPasswordStrength(pwd) {
+            const bars = document.querySelectorAll('#pwdStrength .strength-bar');
+            const text = document.getElementById('pwdStrengthText');
+            bars.forEach(b => { b.classList.remove('active', 'weak', 'medium', 'strong'); });
+
+            if (!pwd) { text.textContent = ''; return; }
+
+            let score = 0;
+            if (pwd.length >= 6) score++;
+            if (pwd.length >= 10) score++;
+            if (/[A-Z]/.test(pwd) && /[a-z]/.test(pwd)) score++;
+            if (/[0-9]/.test(pwd)) score++;
+            if (/[^A-Za-z0-9]/.test(pwd)) score++;
+
+            let level = 'weak';
+            let label = 'Weak password';
+            if (score >= 4) { level = 'strong'; label = 'Strong password'; }
+            else if (score >= 2) { level = 'medium'; label = 'Medium password'; }
+
+            const activeBars = level === 'strong' ? 4 : level === 'medium' ? 3 : 1;
+            for (let i = 0; i < activeBars; i++) {
+                bars[i].classList.add('active', level);
+            }
+            text.textContent = label;
+            text.className = 'strength-text ' + level;
+        }
+
+        // Change password
+        function changePassword() {
+            const current = document.getElementById('currentPassword').value;
+            const newPwd = document.getElementById('newPassword').value;
+            const confirm = document.getElementById('confirmPassword').value;
+
+            if (!current || !newPwd || !confirm) {
+                showToast('Please fill all password fields', 'error');
+                return;
+            }
+            if (newPwd.length < 6) {
+                showToast('Password must be at least 6 characters', 'error');
+                return;
+            }
+            if (newPwd !== confirm) {
+                showToast('Passwords do not match', 'error');
+                return;
+            }
+            showToast('Password updated successfully');
+            document.getElementById('passwordForm').reset();
+            document.querySelectorAll('#pwdStrength .strength-bar').forEach(b => {
+                b.classList.remove('active', 'weak', 'medium', 'strong');
+            });
+            document.getElementById('pwdStrengthText').textContent = '';
+        }
+
+        // 2FA toggle
+        function toggle2FA(enabled) {
+            showToast(enabled ? 'Two-factor authentication enabled' : 'Two-factor authentication disabled');
+        }
+
+        // Modal helpers
+        function openModal(id) {
+            const modal = document.getElementById(id);
+            modal.classList.add('active');
+            setTimeout(() => modal.classList.add('show'), 10);
+        }
+        function closeModal(id) {
+            const modal = document.getElementById(id);
+            modal.classList.remove('show');
+            setTimeout(() => modal.classList.remove('active'), 300);
+        }
+        document.querySelectorAll('[data-close]').forEach(btn => {
+            btn.addEventListener('click', () => closeModal(btn.dataset.close));
+        });
+        document.querySelectorAll('.modal-overlay').forEach(overlay => {
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) closeModal(overlay.id);
+            });
+        });
+
+        // Toast
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastText = document.getElementById('toastText');
+            const toastIcon = toast.querySelector('.toast-icon i');
+            toastText.textContent = message;
+            toast.classList.remove('error');
+            if (type === 'error') {
+                toast.classList.add('error');
+                toastIcon.className = 'fas fa-exclamation-triangle';
+            } else {
+                toastIcon.className = 'fas fa-check';
+            }
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        // Sidebar
+        const hamburger = document.getElementById('hamburger');
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('overlay');
+        hamburger.addEventListener('click', () => {
+            sidebar.classList.toggle('active');
+            overlay.classList.toggle('active');
+        });
+        overlay.addEventListener('click', () => {
+            sidebar.classList.remove('active');
+            overlay.classList.remove('active');
+        });
+        document.querySelectorAll('.menu-item').forEach(item => {
+            item.addEventListener('click', function (e) {
+                if (this.classList.contains('logout')) return;
+                document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
+                this.classList.add('active');
+                if (window.innerWidth <= 992) {
+                    sidebar.classList.remove('active');
+                    overlay.classList.remove('active');
+                }
+            });
+        });
+
+        // Clear errors on input
+        ['userFullName', 'userUsername', 'userEmail', 'userPassword', 'userConfirmPassword', 'userRole'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+                el.addEventListener('input', function () {
+                    this.classList.remove('error');
+                    const errId = {
+                        'userFullName': 'fullNameError',
+                        'userUsername': 'usernameError',
+                        'userEmail': 'userEmailError',
+                        'userPassword': 'userPwdError',
+                        'userConfirmPassword': 'userConfirmPwdError',
+                        'userRole': 'userRoleError'
+                    }[id];
+                    if (errId) document.getElementById(errId).classList.remove('show');
+                });
+            }
+        });
+
+        // Init
+        window.addEventListener('load', () => {
+            renderUsers();
+            renderRoles();
+        });
+    </script>
+</body>
+
+</html>
